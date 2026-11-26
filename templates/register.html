@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Регистрация — TransportPro</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png') }}">
+<script>document.documentElement.dataset.theme = localStorage.getItem('tp-theme') || 'light';</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-body">
+<button class="icon-btn theme-float" id="themeToggle" aria-label="Сменить тему">
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+</button>
+
+<div class="login-wrap">
+  <div class="login-form-side">
+    <form class="login-card register-card" method="post">
+      <div class="login-brand">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="TransportPro" class="login-logo">
+        <div>
+          <h1 class="login-title">Регистрация</h1>
+          <p class="login-sub">Создайте аккаунт клиента или подайте заявку водителя</p>
+        </div>
+      </div>
+      <div class="toasts-static">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, message in messages %}
+          <div class="toast toast-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endwith %}
+      </div>
+      <div class="field">
+        <label class="field-label" for="role">Кто вы? <span class="req">*</span></label>
+        <select class="input" id="role" name="role" onchange="toggleRoleFields()">
+          <option value="user" selected>Пользователь — заказчик перевозок</option>
+          <option value="driver">Водитель</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="username">Логин <span class="req">*</span></label>
+        <input class="input" type="text" id="username" name="username" required placeholder="Придумайте логин">
+      </div>
+      <div class="field">
+        <label class="field-label" for="full_name">ФИО <span class="req">*</span></label>
+        <input class="input" type="text" id="full_name" name="full_name" required placeholder="Фамилия Имя Отчество">
+      </div>
+      <div class="register-row">
+        <div class="field">
+          <label class="field-label" for="password">Пароль <span class="req">*</span></label>
+          <input class="input" type="password" id="password" name="password" required minlength="6" placeholder="Минимум 6 символов">
+        </div>
+        <div class="field">
+          <label class="field-label" for="password2">Повторите пароль <span class="req">*</span></label>
+          <input class="input" type="password" id="password2" name="password2" required>
+        </div>
+      </div>
+      <div class="register-row">
+        <div class="field">
+          <label class="field-label" for="phone">Телефон</label>
+          <input class="input" type="text" id="phone" name="phone" placeholder="+7 (___) ___-__-__">
+        </div>
+        <div class="field">
+          <label class="field-label" for="email">E-mail</label>
+          <input class="input" type="email" id="email" name="email" placeholder="mail@example.com">
+        </div>
+      </div>
+
+      <div class="form-section" id="userFields">
+        <h4 class="form-section-title">Данные организации</h4>
+        <div class="field">
+          <label class="field-label" for="company">Организация</label>
+          <input class="input" type="text" id="company" name="company" placeholder="ООО «Ромашка» (если не указана — используется ФИО)">
+        </div>
+        <div class="field">
+          <label class="field-label" for="address">Адрес</label>
+          <input class="input" type="text" id="address" name="address" placeholder="г. Москва, ул. Примерная, 1">
+        </div>
+      </div>
+
+      <div class="form-section" id="driverFields" style="display: none;">
+        <h4 class="form-section-title">Данные водителя</h4>
+        <div class="field">
+          <label class="field-label" for="license_number">Номер водительского удостоверения <span class="req">*</span></label>
+          <input class="input" type="text" id="license_number" name="license_number" placeholder="77 12 345678">
+        </div>
+        <p class="register-note">Заявка будет отправлена администратору. После её одобрения вы сможете войти в систему.</p>
+      </div>
+
+      <button class="btn btn-primary btn-block" type="submit">Отправить</button>
+      <p class="login-hint">Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></p>
+    </form>
+  </div>
+  <div class="login-hero-side">
+    <img src="{{ url_for('static', filename='img/login-hero.png') }}" alt="Доставка грузов" class="login-hero-img">
+    <div class="login-hero-overlay"></div>
+    <div class="login-hero-text">
+      <h2>Присоединяйтесь к TransportPro</h2>
+      <p>Клиентам — оформление заказов онлайн, водителям — рейсы в пару кликов</p>
+    </div>
+  </div>
+</div>
+<script>
+function toggleRoleFields() {
+  var role = document.getElementById('role').value;
+  var isDriver = role === 'driver';
+  document.getElementById('driverFields').style.display = isDriver ? '' : 'none';
+  document.getElementById('userFields').style.display = isDriver ? 'none' : '';
+  document.getElementById('license_number').required = isDriver;
+}
+toggleRoleFields();
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

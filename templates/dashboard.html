@@ -1,0 +1,351 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import badge %}
+{% block title %}Главная — TransportPro{% endblock %}
+{% block page_title %}Главная{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  <div class="banner card">
+    <img src="{{ url_for('static', filename='img/dashboard-banner.png') }}" alt="TransportPro" class="banner-img">
+    <div class="banner-text">
+      <h2>{{ banner[0] }}{{ current_user['full_name'].split()[0] }}!</h2>
+      <p>{{ banner[1] }}</p>
+    </div>
+  </div>
+
+  {% if role == 'admin' %}
+  <div class="stat-grid">
+    <div class="card stat-card">
+      <div class="stat-icon stat-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['orders_total'] or 0 }}">0</span>
+        <span class="stat-label">Всего заказов</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['orders_pending'] or 0 }}">0</span>
+        <span class="stat-label">Ожидают приёма</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-teal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7h13v10H1zM14 10h5l3 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['orders_active'] or 0 }}">0</span>
+        <span class="stat-label">В пути</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value">{{ revenue_total|num }} ₽</span>
+        <span class="stat-label">Выручка (завершено)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card chart-card">
+      <h3 class="card-title">Заказы по статусам</h3>
+      {% if by_status %}
+      <div class="bars">
+        {% for s in by_status %}
+        <div class="bar-row">
+          <span class="bar-label">{{ s['status'] }}</span>
+          <div class="bar-track"><div class="bar-fill bar-{{ loop.index }}" style="width: {{ (s['cnt'] / max_status * 100) | round(1) }}%"></div></div>
+          <span class="bar-value">{{ s['cnt'] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Заказов пока нет</p>
+      {% endif %}
+    </div>
+
+    <div class="card chart-card">
+      <h3 class="card-title">Выручка по месяцам</h3>
+      {% if months %}
+      <div class="bars">
+        {% for m in months %}
+        <div class="bar-row">
+          <span class="bar-label">{{ m['ym'] }}</span>
+          <div class="bar-track"><div class="bar-fill bar-alt" style="width: {{ (m['revenue'] / max_revenue * 100) | round(1) if max_revenue else 0 }}%"></div></div>
+          <span class="bar-value">{{ m['revenue']|num }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Завершённых заказов пока нет</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Ожидают приёма</h3>
+        <a class="link" href="{{ url_for('orders.orders_list', status='Ожидание') }}">Все заказы</a>
+      </div>
+      {% if pending_orders %}
+      <div class="table-wrap">
+        <table class="table table-flush">
+          <thead><tr><th>Номер</th><th>Клиент</th><th>Маршрут</th><th class="td-right">Сумма</th><th></th></tr></thead>
+          <tbody>
+            {% for o in pending_orders %}
+            <tr>
+              <td class="mono">{{ o['order_number'] }}</td>
+              <td>{{ o['client_name'] }}</td>
+              <td>{{ o['origin'] }} → {{ o['destination'] }}</td>
+              <td class="td-right">{{ o['price']|num }} ₽</td>
+              <td class="td-right"><a class="btn btn-small btn-primary" href="{{ url_for('orders.orders_accept', item_id=o['id']) }}">Принять</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted pad-h">Новых заявок нет — все заказы приняты в работу</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">Последние заказы</h3>
+        <a class="link" href="{{ url_for('orders.orders_list') }}">Все заказы</a>
+      </div>
+      {% if recent_orders %}
+      <div class="table-wrap">
+        <table class="table table-flush">
+          <thead><tr><th>Номер</th><th>Клиент</th><th>Маршрут</th><th>Статус</th></tr></thead>
+          <tbody>
+            {% for o in recent_orders %}
+            <tr>
+              <td class="mono">{{ o['order_number'] }}</td>
+              <td>{{ o['client_name'] }}</td>
+              <td>{{ o['origin'] }} → {{ o['destination'] }}</td>
+              <td>{{ badge(o['status']) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="muted pad-h">Заказов пока нет</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% elif role == 'user' %}
+  <div class="stat-grid">
+    <div class="card stat-card">
+      <div class="stat-icon stat-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['orders_total'] or 0 }}">0</span>
+        <span class="stat-label">Всего заказов</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['pending'] or 0 }}">0</span>
+        <span class="stat-label">Ожидают приёма</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-teal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7h13v10H1zM14 10h5l3 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['active'] or 0 }}">0</span>
+        <span class="stat-label">В пути / доставлено</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['done'] or 0 }}">0</span>
+        <span class="stat-label">Завершено</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card chart-card">
+      <h3 class="card-title">Мои заказы по статусам</h3>
+      {% if by_status %}
+      <div class="bars">
+        {% for s in by_status %}
+        <div class="bar-row">
+          <span class="bar-label">{{ s['status'] }}</span>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ (s['cnt'] / max_status * 100) | round(1) }}%"></div></div>
+          <span class="bar-value">{{ s['cnt'] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">У вас пока нет заказов. Оформите первый заказ!</p>
+      {% endif %}
+    </div>
+
+    <div class="card chart-card">
+      <h3 class="card-title">Расходы по месяцам</h3>
+      {% if months %}
+      <div class="bars">
+        {% for m in months %}
+        <div class="bar-row">
+          <span class="bar-label">{{ m['ym'] }}</span>
+          <div class="bar-track"><div class="bar-fill bar-alt" style="width: {{ (m['revenue'] / max_revenue * 100) | round(1) if max_revenue else 0 }}%"></div></div>
+          <span class="bar-value">{{ m['revenue']|num }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">Пока нет завершённых заказов</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">Последние заказы</h3>
+      <a class="link" href="{{ url_for('orders.orders_list') }}">Все заказы</a>
+    </div>
+    {% if recent_orders %}
+    <div class="table-wrap">
+      <table class="table table-flush">
+        <thead><tr><th>Номер</th><th>Маршрут</th><th>Статус</th><th class="td-right">Стоимость</th><th></th></tr></thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr {% if o['status'] == 'Доставлен' %}class="row-alert"{% endif %}>
+            <td class="mono">{{ o['order_number'] }}</td>
+            <td>{{ o['origin'] }} → {{ o['destination'] }}</td>
+            <td>{{ badge(o['status']) }}</td>
+            <td class="td-right">{{ o['price']|num }} ₽</td>
+            <td class="td-right">
+              {% if o['status'] == 'Доставлен' %}
+              <form method="post" action="{{ url_for('orders.orders_complete', item_id=o['id']) }}">
+                <button class="btn btn-small btn-success" type="submit">Получить груз</button>
+              </form>
+              {% else %}
+              <a class="link" href="{{ url_for('orders.orders_detail', item_id=o['id']) }}">История</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted pad-h">Заказов пока нет</p>
+    {% endif %}
+  </div>
+
+  {% else %}
+  <div class="stat-grid">
+    <div class="card stat-card">
+      <div class="stat-icon stat-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7h13v10H1zM14 10h5l3 4v3h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['rides_total'] or 0 }}">0</span>
+        <span class="stat-label">Всего рейсов</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['active'] or 0 }}">0</span>
+        <span class="stat-label">В пути сейчас</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-teal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['delivered'] or 0 }}">0</span>
+        <span class="stat-label">Ожидают получения</span>
+      </div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-icon stat-green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <div class="stat-meta">
+        <span class="stat-value" data-countup="{{ totals['done'] or 0 }}">0</span>
+        <span class="stat-label">Завершено</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3 class="card-title">Мои активные рейсы</h3>
+      <a class="link" href="{{ url_for('orders.orders_list') }}">Все рейсы</a>
+    </div>
+    {% if active_rides %}
+    <div class="table-wrap">
+      <table class="table table-flush">
+        <thead><tr><th>Номер</th><th>Клиент</th><th>Маршрут</th><th class="td-right">Расстояние</th><th>Статус</th><th class="td-right">Действие</th></tr></thead>
+        <tbody>
+          {% for o in active_rides %}
+          <tr>
+            <td class="mono">{{ o['order_number'] }}</td>
+            <td>{{ o['client_name'] }}</td>
+            <td>{{ o['origin'] }} → {{ o['destination'] }}
+              {% if o['comment'] %}<span class="cell-sub">{{ o['comment'] }}</span>{% endif %}
+            </td>
+            <td class="td-right">{{ o['distance_km']|num }} км</td>
+            <td>{{ badge(o['status']) }}</td>
+            <td class="td-right">
+              {% if o['status'] == 'В пути' %}
+              <form method="post" action="{{ url_for('orders.orders_deliver', item_id=o['id']) }}" data-confirm="Отметить доставку по заказу {{ o['order_number'] }}?">
+                <button class="btn btn-small btn-success" type="submit">Доставлен</button>
+              </form>
+              {% else %}
+              <span class="muted">ожидает клиента</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted pad-h">Активных рейсов нет. Новые заказы назначает администратор</p>
+    {% endif %}
+  </div>
+
+  {% if by_status %}
+  <div class="card chart-card">
+    <h3 class="card-title">Мои рейсы по статусам</h3>
+    <div class="bars">
+      {% for s in by_status %}
+      <div class="bar-row">
+        <span class="bar-label">{{ s['status'] }}</span>
+        <div class="bar-track"><div class="bar-fill" style="width: {{ (s['cnt'] / max_status * 100) | round(1) }}%"></div></div>
+        <span class="bar-value">{{ s['cnt'] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

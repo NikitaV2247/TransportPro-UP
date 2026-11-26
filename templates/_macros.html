@@ -1,0 +1,62 @@
+{% macro page_header(title, subtitle='', actions='') %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ title }}</h1>
+    {% if subtitle %}<p class="page-subtitle">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if actions %}<div class="page-actions">{{ actions|safe }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro text_field(label, name, value='', required=False, type='text', placeholder='', attrs='') %}
+<div class="field">
+  <label class="field-label" for="{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+  <input class="input" type="{{ type }}" name="{{ name }}" id="{{ name }}"
+         value="{{ value if value is not none else '' }}" placeholder="{{ placeholder }}"
+         {% if required %}required{% endif %} {{ attrs|safe }}>
+</div>
+{% endmacro %}
+
+{% macro select_field(label, name, options, selected='', required=False, placeholder='— не выбрано —', attrs='') %}
+<div class="field">
+  <label class="field-label" for="{{ name }}">{{ label }}{% if required %} <span class="req">*</span>{% endif %}</label>
+  <select class="input" name="{{ name }}" id="{{ name }}" {% if required %}required{% endif %} {{ attrs|safe }}>
+    {% if not required %}<option value="">{{ placeholder }}</option>{% endif %}
+    {% for o in options %}
+    <option value="{{ o.value }}" {% if o.value| string == selected| string %}selected{% endif %}>{{ o.label }}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro textarea_field(label, name, value='', placeholder='') %}
+<div class="field field-full">
+  <label class="field-label" for="{{ name }}">{{ label }}</label>
+  <textarea class="input" name="{{ name }}" id="{{ name }}" rows="3" placeholder="{{ placeholder }}">{{ value if value is not none else '' }}</textarea>
+</div>
+{% endmacro %}
+
+{% macro search_bar(action_url, q, placeholder='Поиск...') %}
+<form class="search-bar" method="get" action="{{ action_url }}">
+  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+  <input class="input search-input" type="text" name="q" value="{{ q }}" placeholder="{{ placeholder }}">
+  <button class="btn btn-secondary" type="submit">Найти</button>
+  {% if q %}<a class="btn btn-ghost" href="{{ action_url }}">Сбросить</a>{% endif %}
+</form>
+{% endmacro %}
+
+{% macro badge(text) %}
+{% set map = {'Ожидание':'new','В пути':'progress','Доставлен':'info','Завершён':'done','Отменён':'cancel',
+              'Принята':'done','Отклонена':'cancel',
+              'Свободен':'done','В рейсе':'progress','В отпуске':'cancel','В ремонте':'cancel',
+              'Администратор':'cancel','Пользователь':'new','Водитель':'info',
+              'admin':'cancel','user':'new','driver':'info'} %}
+<span class="badge badge-{{ map.get(text, 'new') }}">{{ text }}</span>
+{% endmacro %}
+
+{% macro empty_state(message) %}
+<div class="empty-state">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>
+  <p>{{ message }}</p>
+</div>
+{% endmacro %}

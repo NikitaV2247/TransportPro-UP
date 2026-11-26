@@ -1,0 +1,33 @@
+{# Виджет бота-помощника: плавающая кнопка + панель чата (для вошедших пользователей) #}
+<div class="bot-widget" id="botWidget">
+  <button class="bot-fab" id="botFab" aria-label="Бот-помощник" title="Бот-помощник">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 4h6"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/></svg>
+  </button>
+  <div class="bot-panel" id="botPanel">
+    <div class="bot-header">
+      <div class="bot-avatar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V4M9 4h6"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <div class="bot-title">
+        <span>Помощник TransportPro</span>
+      </div>
+      <button class="icon-btn" id="botClose" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="bot-messages" id="botMessages">
+      <div class="bot-msg bot-msg-bot">{{ bot_welcome }}</div>
+    </div>
+    <div class="bot-chips" id="botChips">
+      {% for chip in bot_chips %}
+      <button class="bot-chip" data-q="{{ chip }}">{{ chip }}</button>
+      {% endfor %}
+    </div>
+    <form class="bot-input-row" id="botForm">
+      <input class="input" id="botInput" type="text" placeholder="Задайте вопрос..." autocomplete="off">
+      <button class="btn btn-primary bot-send" type="submit" aria-label="Отправить">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>
+      </button>
+    </form>
+  </div>
+</div>

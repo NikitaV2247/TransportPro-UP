@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, select_field %}
+{% block title %}Приём заказа — TransportPro{% endblock %}
+{% block page_title %}Заказы{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header('Приём заказа ' + item['order_number'], 'Назначьте водителя и транспортное средство — заказ перейдёт в статус «В пути»') }}
+
+  <div class="card form-card">
+    <div class="form-grid">
+      <div class="field">
+        <label class="field-label">Клиент</label>
+        <input class="input" type="text" value="{{ item['client_name'] }}" disabled>
+      </div>
+      <div class="field">
+        <label class="field-label">Маршрут</label>
+        <input class="input" type="text" value="{{ item['origin'] }} → {{ item['destination'] }}" disabled>
+      </div>
+      <div class="field">
+        <label class="field-label">Расстояние</label>
+        <input class="input" type="text" value="{{ item['distance_km']|num }} км" disabled>
+      </div>
+      <div class="field">
+        <label class="field-label">Вес груза</label>
+        <input class="input" type="text" value="{{ item['weight_kg']|num }} кг" disabled>
+      </div>
+      <div class="field">
+        <label class="field-label">Стоимость</label>
+        <input class="input" type="text" value="{{ item['price']|num }} ₽" disabled>
+      </div>
+    </div>
+  </div>
+
+  <form class="card form-card" method="post">
+    <div class="form-section">
+      <h4 class="form-section-title">Назначение</h4>
+      <div class="form-grid">
+        {{ select_field('Водитель', 'driver_id', drivers, '', required=True, placeholder='— выберите водителя —') }}
+        {{ select_field('Транспортное средство', 'vehicle_id', vehicles, '', required=True, placeholder='— выберите ТС —') }}
+      </div>
+      <p class="form-section-hint">В списке только свободные водители и транспорт. Вес груза проверяется по грузоподъёмности ТС</p>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('orders.orders_list') }}">Отмена</a>
+      <button class="btn btn-primary" type="submit">Принять заказ в работу</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

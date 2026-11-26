@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, search_bar, badge, empty_state %}
+{% block title %}Клиенты — TransportPro{% endblock %}
+{% block page_title %}Клиенты{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {% set actions %}
+  {% if current_user['role'] == 'admin' %}
+  <a class="btn btn-primary" href="{{ url_for('catalog.clients_add') }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Добавить клиента
+  </a>
+  {% endif %}
+  {% endset %}
+  {{ page_header('Клиенты', 'Заказчики транспортных услуг', actions) }}
+  {{ search_bar(url_for('catalog.clients_list'), q, 'Поиск по названию, контакту, телефону...') }}
+
+  <div class="card">
+    {% if items %}
+    <table class="table">
+      <thead>
+        <tr><th>Наименование</th><th>Контактное лицо</th><th>Телефон</th><th>E-mail</th><th>Адрес</th><th class="td-right">Действия</th></tr>
+      </thead>
+      <tbody>
+        {% for c in items %}
+        <tr>
+          <td><b>{{ c['name'] }}</b></td>
+          <td>{{ c['contact_person'] or '—' }}</td>
+          <td>{{ c['phone'] or '—' }}</td>
+          <td>{{ c['email'] or '—' }}</td>
+          <td>{{ c['address'] or '—' }}</td>
+          <td class="td-right">
+            <div class="row-actions">
+              {% if current_user['role'] == 'admin' %}
+              <a class="icon-btn" href="{{ url_for('catalog.clients_edit', item_id=c['id']) }}" title="Изменить">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+              </a>
+              <form method="post" action="{{ url_for('catalog.clients_delete', item_id=c['id']) }}" data-confirm="Удалить клиента «{{ c['name'] }}»?">
+                <button class="icon-btn icon-danger" type="submit" title="Удалить">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+                </button>
+              </form>
+              {% else %}
+              <span class="muted">просмотр</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    {{ empty_state('Клиенты не найдены. Измените условия поиска или добавьте нового клиента.') }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

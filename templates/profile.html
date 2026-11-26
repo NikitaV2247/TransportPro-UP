@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, badge %}
+{% block title %}Мой профиль — TransportPro{% endblock %}
+{% block page_title %}Профиль{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header('Мой профиль', 'Учётная запись и данные профиля') }}
+
+  <div class="grid-2">
+    <div class="card form-card">
+      <h3 class="card-title">Учётная запись</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label">Логин</label>
+          <input class="input" type="text" value="{{ current_user['username'] }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Роль</label>
+          <div>{{ badge(ROLE_NAMES.get(current_user['role'], current_user['role'])) }}</div>
+        </div>
+        <div class="field">
+          <label class="field-label">ФИО</label>
+          <input class="input" type="text" value="{{ current_user['full_name'] }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Телефон</label>
+          <input class="input" type="text" value="{{ current_user['phone'] or '—' }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Email</label>
+          <input class="input" type="text" value="{{ current_user['email'] or '—' }}" disabled>
+        </div>
+      </div>
+    </div>
+
+    {% if client %}
+    <div class="card form-card">
+      <h3 class="card-title">Профиль клиента</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label">Организация</label>
+          <input class="input" type="text" value="{{ client['name'] }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Контактное лицо</label>
+          <input class="input" type="text" value="{{ client['contact_person'] or '—' }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Адрес</label>
+          <input class="input" type="text" value="{{ client['address'] or '—' }}" disabled>
+        </div>
+      </div>
+      {% if stats %}
+      <div class="stat-grid" style="grid-template-columns: repeat(2, 1fr); margin-top: 6px;">
+        <div class="stat-card" style="padding: 14px;">
+          <div class="stat-meta">
+            <span class="stat-value">{{ stats['orders_total'] or 0 }}</span>
+            <span class="stat-label">Всего заказов</span>
+          </div>
+        </div>
+        <div class="stat-card" style="padding: 14px;">
+          <div class="stat-meta">
+            <span class="stat-value">{{ stats['done'] or 0 }}</span>
+            <span class="stat-label">Завершено</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if driver %}
+    <div class="card form-card">
+      <h3 class="card-title">Профиль водителя</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label">ФИО</label>
+          <input class="input" type="text" value="{{ driver['full_name'] }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Вод. удостоверение</label>
+          <input class="input" type="text" value="{{ driver['license_number'] }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Закреплённый транспорт</label>
+          <input class="input" type="text" value="{{ (driver['plate_number'] + ' — ' + driver['model']) if driver['plate_number'] else '—' }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Статус</label>
+          <div>{{ badge(driver['status']) }}</div>
+        </div>
+      </div>
+      {% if stats %}
+      <div class="stat-grid" style="grid-template-columns: repeat(2, 1fr); margin-top: 6px;">
+        <div class="stat-card" style="padding: 14px;">
+          <div class="stat-meta">
+            <span class="stat-value">{{ stats['rides_total'] or 0 }}</span>
+            <span class="stat-label">Всего рейсов</span>
+          </div>
+        </div>
+        <div class="stat-card" style="padding: 14px;">
+          <div class="stat-meta">
+            <span class="stat-value">{{ stats['done'] or 0 }}</span>
+            <span class="stat-label">Завершено</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

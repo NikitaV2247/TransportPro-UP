@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, text_field %}
+{% block title %}{{ title }} — TransportPro{% endblock %}
+{% block page_title %}Грузы{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header(title, 'Карточка товара') }}
+  <form class="card form-card" method="post">
+    <div class="form-grid">
+      {{ text_field('Наименование', 'name', item['name'] if item else '', required=True, placeholder='Паллеты деревянные') }}
+      {{ text_field('Единица измерения', 'unit', item['unit'] if item else '', required=True, placeholder='шт') }}
+      {{ text_field('Цена, руб.', 'price', item['price'] if item else '', required=True, type='number', attrs='step="0.01" min="0"') }}
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('catalog.products_list') }}">Отмена</a>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, text_field, textarea_field %}
+{% block title %}{{ title }} — TransportPro{% endblock %}
+{% block page_title %}Склады{% endblock %}
+{% block head %}{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header(title, 'Карточка склада') }}
+  <form class="card form-card" method="post">
+    <div class="form-grid">
+      {{ text_field('Название', 'name', item['name'] if item else '', required=True, placeholder='Склад «Центральный»') }}
+      {{ textarea_field('Адрес', 'address', item['address'] if item else '', placeholder='Город, улица, дом') }}
+      {{ text_field('Широта', 'latitude', item['latitude'] if item and item['latitude'] is not none else '', type='number', attrs='step="0.000001" min="-90" max="90" placeholder="55.7558"') }}
+      {{ text_field('Долгота', 'longitude', item['longitude'] if item and item['longitude'] is not none else '', type='number', attrs='step="0.000001" min="-180" max="180" placeholder="37.6173"') }}
+    </div>
+    <p class="form-section-hint">Координаты нужны для карты маршрута и подбора ближайшего терминала.
+      Их можно ввести вручную или кликнуть по точке на карте.</p>
+    <div id="whMap" class="map-box map-box-mini"></div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('catalog.warehouses_list') }}">Отмена</a>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<!-- API Яндекс.Карт: при необходимости добавьте ключ (&apikey=КЛЮЧ) -->
+<script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    if (window.TPmap) TPmap.initPickerFields({ mapId: 'whMap' });
+  });
+</script>
+{% endblock %}

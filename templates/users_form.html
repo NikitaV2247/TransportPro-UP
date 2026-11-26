@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, text_field, select_field %}
+{% block title %}{{ title }} — TransportPro{% endblock %}
+{% block page_title %}Пользователи{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header(title, 'Учётная запись и профиль пользователя') }}
+  <form class="card form-card" method="post">
+    <div class="form-grid">
+      {{ text_field('Логин', 'username', item['username'] if item else '', required=True, placeholder='login') }}
+      {{ text_field('ФИО', 'full_name', item['full_name'] if item else '', required=True, placeholder='Фамилия Имя Отчество') }}
+      {{ select_field('Роль', 'role',
+                      [{'value': 'admin', 'label': 'Администратор'},
+                       {'value': 'user', 'label': 'Пользователь (клиент)'},
+                       {'value': 'driver', 'label': 'Водитель'}],
+                      item['role'] if item else 'user', attrs='onchange="toggleRoleFields()"') }}
+      {% if item %}
+      {{ text_field('Новый пароль (не менять — оставьте пустым)', 'password', '', type='password') }}
+      {% else %}
+      {{ text_field('Пароль', 'password', '', required=True, type='password') }}
+      {% endif %}
+      {{ text_field('Телефон', 'phone', item['phone'] if item else '', placeholder='+7 (___) ___-__-__') }}
+      {{ text_field('Email', 'email', item['email'] if item else '', type='email', placeholder='mail@example.com') }}
+    </div>
+
+    <div class="form-section" id="driverFields" style="display: none;">
+      <h4 class="form-section-title">Профиль водителя</h4>
+      <div class="form-grid">
+        {{ text_field('Номер водительского удостоверения', 'license_number',
+                      driver_profile['license_number'] if driver_profile else '',
+                      placeholder='77 12 345678') }}
+      </div>
+    </div>
+
+    <div class="form-section" id="userFields" style="display: none;">
+      <h4 class="form-section-title">Профиль клиента</h4>
+      <div class="form-grid">
+        {{ text_field('Организация (если не указана — используется ФИО)', 'company',
+                      client_profile['name'] if client_profile else '', placeholder='ООО «Ромашка»') }}
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('catalog.users_list') }}">Отмена</a>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+<script>
+function toggleRoleFields() {
+  var roleSelect = document.getElementById('role');
+  document.getElementById('driverFields').style.display = roleSelect.value === 'driver' ? '' : 'none';
+  document.getElementById('userFields').style.display = roleSelect.value === 'user' ? '' : 'none';
+}
+toggleRoleFields();
+</script>
+{% endblock %}

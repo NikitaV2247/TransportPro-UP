@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, badge %}
+{% block title %}Заказ {{ item['order_number'] }} — TransportPro{% endblock %}
+{% block page_title %}Заказы{% endblock %}
+{% block head %}{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header('Заказ ' + item['order_number'], 'Карточка заказа и история статусов') }}
+
+  <div class="grid-2">
+    <div class="card form-card">
+      <h3 class="card-title">Информация о перевозке</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label">Статус</label>
+          <div>{{ badge(item['status']) }}</div>
+        </div>
+        <div class="field">
+          <label class="field-label">Клиент</label>
+          <input class="input" type="text" value="{{ item['client_name'] }}" disabled>
+        </div>
+        {% if item['driver_name'] %}
+        <div class="field">
+          <label class="field-label">Водитель</label>
+          <input class="input" type="text" value="{{ item['driver_name'] }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Транспорт</label>
+          <input class="input" type="text" value="{{ item['plate_number'] }}" disabled>
+        </div>
+        {% else %}
+        <div class="field">
+          <label class="field-label">Водитель</label>
+          <input class="input" type="text" value="не назначен" disabled>
+        </div>
+        {% endif %}
+        <div class="field">
+          <label class="field-label">Маршрут</label>
+          <input class="input" type="text" value="{{ item['origin'] }} → {{ item['destination'] }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Расстояние</label>
+          <input class="input" type="text" value="{{ item['distance_km']|num }} км" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Вес груза</label>
+          <input class="input" type="text" value="{{ item['weight_kg']|num }} кг" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Тип груза</label>
+          <input class="input" type="text" value="{{ item['product_name'] or '—' }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Терминал отгрузки</label>
+          <input class="input" type="text" value="{{ item['warehouse_name'] or '—' }}" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Стоимость</label>
+          <input class="input" type="text" value="{{ item['price']|num }} ₽" disabled>
+        </div>
+        <div class="field">
+          <label class="field-label">Создан</label>
+          <input class="input" type="text" value="{{ item['created_at']|dt }}" disabled>
+        </div>
+        {% if item['comment'] %}
+        <div class="field field-full">
+          <label class="field-label">Комментарий</label>
+          <input class="input" type="text" value="{{ item['comment'] }}" disabled>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card form-card">
+      <h3 class="card-title">История статусов</h3>
+      <ul class="timeline">
+        {% for h in history %}
+        <li class="timeline-item">
+          <span class="timeline-dot"></span>
+          <div>
+            <b>{{ badge(h['status']) }}</b>
+            {% if h['comment'] %}<p class="muted">{{ h['comment'] }}</p>{% endif %}
+            <span class="cell-sub">{{ h['created_at']|dt }}{% if h['user_name'] %} — {{ h['user_name'] }}{% endif %}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  {% if route %}
+  <div class="card form-card">
+    <h3 class="card-title">Маршрут на карте</h3>
+    <div id="routeMap" class="map-box map-box-route"></div>
+    <div class="map-info">
+      {% if route.from_name %}От терминала «{{ route.from_name }}» до точки доставки; расстояние по данным заказа — {{ item['distance_km']|num }} км.
+      {% else %}Точка доставки отмечена на карте; терминал отгрузки для этого заказа не выбран либо у него нет координат.{% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="form-actions" style="border-top: none; padding-top: 0;">
+    <a class="btn btn-ghost" href="{{ url_for('orders.orders_list') }}">Назад к заказам</a>
+    <a class="btn btn-secondary" href="{{ url_for('orders.orders_docx', item_id=item['id']) }}">Скачать заказ-наряд (Word)</a>
+    <a class="btn btn-secondary" href="{{ url_for('orders.orders_pdf', item_id=item['id']) }}">Скачать (PDF)</a>
+    <a class="btn btn-secondary" href="{{ url_for('orders.orders_txt', item_id=item['id']) }}">Скачать (TXT)</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if route %}
+<!-- API Яндекс.Карт: при необходимости добавьте ключ (&apikey=КЛЮЧ) -->
+<script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    if (!window.TPmap) return;
+    TPmap.initRoute({
+      mapId: 'routeMap',
+      {% if route.from_lat is defined %}from: { lat: {{ route.from_lat }}, lng: {{ route.from_lng }}, name: {{ route.from_name|tojson }} },{% endif %}
+      to: { lat: {{ route.to_lat }}, lng: {{ route.to_lng }}, name: {{ route.to_name|tojson }} }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, text_field, textarea_field %}
+{% block title %}{{ title }} — TransportPro{% endblock %}
+{% block page_title %}Клиенты{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header(title, 'Карточка клиента') }}
+  <form class="card form-card" method="post">
+    <h3 class="card-title">{{ title }}</h3>
+    <div class="form-grid">
+      {{ text_field('Наименование', 'name', item['name'] if item else '', required=True, placeholder='ООО «Ромашка»') }}
+      {{ text_field('Контактное лицо', 'contact_person', item['contact_person'] if item else '', placeholder='Фамилия Имя Отчество') }}
+      {{ text_field('Телефон', 'phone', item['phone'] if item else '', placeholder='+7 (___) ___-__-__') }}
+      {{ text_field('E-mail', 'email', item['email'] if item else '', type='email', placeholder='mail@example.ru') }}
+      {{ textarea_field('Адрес', 'address', item['address'] if item else '', placeholder='Индекс, город, улица, дом') }}
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('catalog.clients_list') }}">Отмена</a>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

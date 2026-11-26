@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, text_field, select_field, textarea_field %}
+{% block title %}{{ title }} — TransportPro{% endblock %}
+{% block page_title %}Заказы{% endblock %}
+{% block head %}{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header(title, 'Номер и стоимость рассчитываются автоматически') }}
+  <form class="card form-card" method="post" id="orderForm"
+        data-tariff="{{ config.TARIFF_PER_KG_KM }}" data-fee="{{ config.BASE_FEE }}">
+    <div class="form-section">
+      <h4 class="form-section-title">Маршрут и груз</h4>
+      <div class="form-grid">
+        {% if current_user['role'] == 'admin' %}
+        {{ select_field('Клиент', 'client_id', clients,
+                        item['client_id'] if item else '', required=True, placeholder='— выберите клиента —') }}
+        {% else %}
+        <div class="field">
+          <label class="field-label">Клиент</label>
+          <input class="input" type="text" value="{{ client_profile['name'] }}" disabled>
+        </div>
+        {% endif %}
+        {{ text_field('Пункт отправления', 'origin', item['origin'] if item else '', required=True, placeholder='г. Москва') }}
+        {{ text_field('Пункт назначения', 'destination', item['destination'] if item else '', required=True, placeholder='г. Казань') }}
+        {{ text_field('Расстояние, км', 'distance_km', item['distance_km'] if item else '', required=True, type='number', attrs='step="0.1" min="0" id="distance_km"') }}
+        {{ text_field('Вес груза, кг', 'weight_kg', item['weight_kg'] if item else '', required=True, type='number', attrs='step="0.01" min="0" id="weight_kg"') }}
+        {{ select_field('Тип груза', 'product_id', products,
+                        item['product_id'] if item else '', placeholder='— не указан —') }}
+        <div class="field">
+          <label class="field-label" for="warehouse_id">Терминал отгрузки <span class="req">*</span></label>
+          <select class="input" name="warehouse_id" id="warehouse_id" required>
+            <option value="">— не выбран —</option>
+            {% for w in warehouses %}
+            <option value="{{ w['id'] }}" {{ 'selected' if item and item['warehouse_id'] == w['id'] }}>{{ w['name'] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {{ textarea_field('Комментарий', 'comment', item['comment'] if item else '', placeholder='Особые условия доставки') }}
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h4 class="form-section-title">Точка доставки на карте</h4>
+      <p class="form-section-hint">Кликните по карте, чтобы отметить адрес доставки: система подскажет ближайший
+        терминал и рассчитает расстояние по дороге. Если точку не выбирать, заказ оформится с обычным расстоянием.</p>
+      <div id="orderMap" class="map-box"></div>
+      <div class="map-info" id="mapInfo">Точка доставки не отмечена — кликните по карте.</div>
+      <div class="map-actions">
+        <button type="button" class="btn btn-secondary" id="useNearest" disabled>Выбрать ближайший терминал</button>
+        <button type="button" class="btn btn-secondary" id="calcDistance" disabled>Рассчитать расстояние по карте</button>
+      </div>
+      <input type="hidden" name="dest_lat" id="dest_lat" value="{{ item['dest_lat'] if item and item['dest_lat'] is not none else '' }}">
+      <input type="hidden" name="dest_lng" id="dest_lng" value="{{ item['dest_lng'] if item and item['dest_lng'] is not none else '' }}">
+    </div>
+
+    {% if current_user['role'] == 'admin' %}
+    <p class="form-section-hint">Водитель и транспорт назначаются при приёме заказа на странице «Принять»</p>
+    {% endif %}
+
+    <div class="price-preview">
+      <span>Предварительная стоимость:</span>
+      <b id="pricePreview">—</b>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('orders.orders_list') }}">Отмена</a>
+      <button class="btn btn-primary" type="submit">Сохранить заказ</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<!-- API Яндекс.Карт: при необходимости добавьте ключ (&apikey=КЛЮЧ) -->
+<script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', function () {
+    if (!window.TPmap) return;
+    var warehouses = [
+      {% for w in warehouses %}
+      { id: {{ w['id'] }}, name: {{ w['name']|tojson }}, lat: {{ w['latitude'] if w['latitude'] is not none else 'null' }}, lng: {{ w['longitude'] if w['longitude'] is not none else 'null' }} }{{ ',' if not loop.last }}
+      {% endfor %}
+    ];
+    TPmap.initPicker({
+      mapId: 'orderMap',
+      warehouses: warehouses,
+      roadFactor: {{ road_factor }},
+      destLat: {{ (item['dest_lat'] if item and item['dest_lat'] is not none else 'null') }},
+      destLng: {{ (item['dest_lng'] if item and item['dest_lng'] is not none else 'null') }}
+    });
+  });
+</script>
+{% endblock %}

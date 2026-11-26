@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import page_header, text_field, select_field %}
+{% block title %}{{ title }} — TransportPro{% endblock %}
+{% block page_title %}Транспорт{% endblock %}
+{% block content %}
+<div class="page anim-up">
+  {{ page_header(title, 'Карточка транспортного средства') }}
+  <form class="card form-card" method="post">
+    <div class="form-grid">
+      {{ text_field('Государственный номер', 'plate_number', item['plate_number'] if item else '', required=True, placeholder='А123ВС777') }}
+      {{ text_field('Модель', 'model', item['model'] if item else '', required=True, placeholder='ГАЗель NEXT') }}
+      {{ text_field('Грузоподъёмность, кг', 'capacity_kg', item['capacity_kg'] if item else '', required=True, type='number', attrs='step="0.01" min="0"') }}
+      {{ select_field('Статус', 'status',
+                      [{'value': 'Свободен', 'label': 'Свободен'},
+                       {'value': 'В рейсе', 'label': 'В рейсе'},
+                       {'value': 'В ремонте', 'label': 'В ремонте'}],
+                      item['status'] if item else 'Свободен') }}
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('catalog.vehicles_list') }}">Отмена</a>
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
