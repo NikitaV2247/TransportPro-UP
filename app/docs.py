@@ -1,11 +1,4 @@
-"""Выходная документация TransportPro (учебная практика).
-
-Формирует печатный документ к заказу — заказ-наряд на перевозку груза.
-Поддерживаются три формата: Microsoft Word (docx, python-docx), PDF
-(reportlab, см. app/pdf.py) и текстовый (txt, build_order_txt ниже).
-Документ состоит из двух разделов: сведения о заказе и расчёт стоимости.
-Документ собирается в памяти и отдаётся браузеру файлом на скачивание.
-"""
+"""Выходная документация TransportPro"""
 import io
 from datetime import datetime
 
@@ -13,8 +6,6 @@ from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
-
-# ------------------------------------------------------------ числа словами
 
 _ONES_M = ['', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь',
            'восемь', 'девять']
@@ -90,9 +81,6 @@ def money_in_words(value):
     kopeck_form = _pick_form(kopecks, ('копейка', 'копейки', 'копеек'))
     return f"{' '.join(words)} {kopecks:02d} {kopeck_form}"
 
-
-# ------------------------------------------------------------ утилиты текста
-
 def _fmt_num(value, decimals=2):
     return f'{float(value):,.{decimals}f}'.replace(',', ' ').replace('.', ',')
 
@@ -131,9 +119,6 @@ def _para(doc, text, bold=False, italic=False, align=None, size=None,
 def _heading(doc, text):
     _para(doc, text, bold=True, space_after=8)
 
-
-# ------------------------------------------------------------ документ
-
 def build_order_docx(item):
     """Собирает заказ-наряд по заказу и возвращает байты docx-файла.
 
@@ -163,7 +148,6 @@ def build_order_docx(item):
     _para(doc, f"на перевозку груза от {_fmt_date(item['created_at'])} г.",
           italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=14)
 
-    # 1. Сведения о заказе
     _heading(doc, '1. Сведения о заказе')
     rows = _order_rows(item)
     table = doc.add_table(rows=len(rows), cols=2)
@@ -175,7 +159,6 @@ def build_order_docx(item):
         for c in table.rows[i].cells:
             c.paragraphs[0].paragraph_format.space_after = Pt(2)
 
-    # 2. Стоимость услуги
     _heading(doc, '2. Стоимость услуги')
     _para(doc,
           f"Стоимость перевозки рассчитана по формуле: масса груза × расстояние × тариф "
