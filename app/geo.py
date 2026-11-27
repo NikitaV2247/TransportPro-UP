@@ -1,10 +1,4 @@
-"""Географические расчёты TransportPro.
-
-Расстояние считается по формуле гаверсинуса (расстояние по дуге
-земного шара между двумя точками, заданными широтой и долготой).
-Для перехода к ожидаемому пробегу автомобиля применяется поправочный
-коэффициент ROAD_FACTOR из config.py (дороги длиннее прямой линии).
-"""
+"""Географические расчёты TransportPro."""
 import math
 
 import config
@@ -32,12 +26,7 @@ def road_distance(lat1, lng1, lat2, lng2):
 
 
 def nearest_warehouse(lat, lng, warehouses):
-    """Ближайший склад к точке.
-
-    warehouses — список словарей с ключами id, name, latitude, longitude.
-    Возвращает (склад, расстояние_км) или (None, None), если подходящих
-    складов с координатами нет.
-    """
+    """Ближайший склад к точке."""
     best, best_km = None, None
     for wh in warehouses:
         km = haversine(lat, lng, wh.get('latitude'), wh.get('longitude'))
