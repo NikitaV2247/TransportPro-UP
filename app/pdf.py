@@ -1,11 +1,4 @@
-"""Выходная документация TransportPro: заказ-наряд в формате PDF (reportlab).
-
-Повторяет разделы docx-версии (app/docs.py): сведения о заказе и расчёт
-стоимости с суммой прописью.
-
-Кириллица не входит в базовые шрифты PDF, поэтому подключается системный
-TTF: DejaVuSans на Linux, arial/times на Windows — первый найденный.
-"""
+"""Выходная документация TransportPro: заказ-наряд в формате PDF (reportlab)."""
 import io
 import os
 from xml.sax.saxutils import escape
